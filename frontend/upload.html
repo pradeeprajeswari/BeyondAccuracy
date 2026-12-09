@@ -1,0 +1,1098 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeyondAccuracy - Upload Dataset</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            color: white;
+
+            background-image: url("bg-register.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 900px;
+            max-width: 100%;
+            padding: 35px;
+
+            background: rgba(30, 12, 48, 0.48);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .step {
+            font-size: 12px;
+            padding: 9px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            text-align: center;
+            line-height: 1.6;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 30px;
+        }
+
+        /* Upload Area */
+
+        .upload-box {
+            padding: 35px 20px;
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.6);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.08);
+            transition: 0.3s;
+        }
+
+        .upload-box.dragover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        .upload-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .upload-box h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .upload-box p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .browse-btn,
+        .continue-btn {
+            background: white;
+            color: #392443;
+        }
+
+        .browse-btn:hover,
+        .continue-btn:hover:not(:disabled) {
+            background: #eee2f5;
+            transform: translateY(-1px);
+        }
+
+        .continue-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .clear-btn {
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Selected File */
+
+        .file-info {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .file-name {
+            flex: 1;
+            overflow-wrap: anywhere;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Dataset Summary */
+
+        .summary {
+            display: none;
+            margin-top: 28px;
+        }
+
+        .summary h2 {
+            font-size: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Preview Table */
+
+        .table-wrapper {
+            overflow: auto;
+            max-height: 300px;
+            border-radius: 12px;
+            background: white;
+            color: #29232d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e8e2ed;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f1e8f7;
+            position: sticky;
+            top: 0;
+        }
+
+        .missing {
+            color: #b42318;
+            font-weight: bold;
+        }
+
+        .message {
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .error {
+            color: #ffd2d2;
+        }
+
+        .success {
+            color: #c6ffdf;
+        }
+
+        /* Action Buttons */
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .right-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 23px 17px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .right-actions {
+                width: 100%;
+            }
+
+            .right-actions button {
+                flex: 1;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top">
+
+        <div class="brand">BeyondAccuracy</div>
+
+        <div class="step">
+            Step 1 of 3 · Dataset
+        </div>
+
+    </div>
+
+    <h1>Upload Your Dataset</h1>
+
+    <p class="description">
+        Upload your CSV dataset to analyze missing values and prepare
+        it for imputation and downstream prediction.
+    </p>
+
+    <!-- Upload Area -->
+
+    <div class="upload-box" id="uploadBox">
+
+        <div class="upload-icon">⇧</div>
+
+        <h2>Drag and drop your CSV file here</h2>
+
+        <p>or select a file from your computer</p>
+
+        <button type="button" class="browse-btn" id="browseBtn">
+            Browse Files
+        </button>
+
+        <input type="file" id="fileInput" accept=".csv">
+
+        <p>CSV files only · Maximum size: 90 MB</p>
+
+        <div class="file-info" id="fileInfo">
+
+            <span>📄</span>
+
+            <div class="file-name" id="fileName"></div>
+
+            <button type="button" class="clear-btn" id="removeBtn">
+                Remove
+            </button>
+
+        </div>
+
+    </div>
+
+    <p class="message" id="message" aria-live="polite"></p>
+
+    <!-- Dataset Summary -->
+
+    <div class="summary" id="summary">
+
+        <h2>Dataset Overview</h2>
+
+        <div class="stats">
+
+            <div class="stat-box">
+
+                <div class="stat-label">Total Rows</div>
+
+                <div class="stat-value" id="rows">0</div>
+
+            </div>
+
+            <div class="stat-box">
+
+                <div class="stat-label">Total Columns</div>
+
+                <div class="stat-value" id="columns">0</div>
+
+            </div>
+
+            <div class="stat-box">
+
+                <div class="stat-label">Missing Cells</div>
+
+                <div class="stat-value" id="missing">0</div>
+
+            </div>
+
+        </div>
+
+        <h2>Dataset Preview</h2>
+
+        <div class="table-wrapper">
+
+            <table id="previewTable"></table>
+
+        </div>
+
+    </div>
+
+    <!-- Action Buttons -->
+
+    <div class="actions">
+
+        <div class="right-actions">
+
+            <button type="button" class="clear-btn" id="clearBtn">
+                Clear
+            </button>
+
+            <button type="button"
+                    class="continue-btn"
+                    id="continueBtn"
+                    disabled>
+
+                Continue to Imputation →
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const fileInput = document.getElementById("fileInput");
+
+    const uploadBox = document.getElementById("uploadBox");
+
+    const fileInfo = document.getElementById("fileInfo");
+
+    const fileName = document.getElementById("fileName");
+
+    const summary = document.getElementById("summary");
+
+    const continueBtn = document.getElementById("continueBtn");
+
+    const message = document.getElementById("message");
+
+    let selectedFile = null;
+
+
+    // ==================================
+    // INDEXEDDB FILE STORAGE
+    // ==================================
+
+    function saveFileToIndexedDB(file) {
+
+        return new Promise((resolve, reject) => {
+
+            const request = indexedDB.open("BeyondAccuracyDB", 1);
+
+            request.onupgradeneeded = () => {
+
+                const db = request.result;
+
+                if (!db.objectStoreNames.contains("datasets")) {
+
+                    db.createObjectStore("datasets");
+
+                }
+
+            };
+
+            request.onerror = () => {
+
+                reject(request.error);
+
+            };
+
+            request.onsuccess = () => {
+
+                const db = request.result;
+
+                const transaction = db.transaction(
+                    "datasets",
+                    "readwrite"
+                );
+
+                const store = transaction.objectStore("datasets");
+
+                store.put(file, "uploadedFile");
+
+                transaction.oncomplete = () => {
+
+                    db.close();
+
+                    resolve();
+
+                };
+
+                transaction.onerror = () => {
+
+                    db.close();
+
+                    reject(transaction.error);
+
+                };
+
+                transaction.onabort = () => {
+
+                    db.close();
+
+                    reject(transaction.error || new Error("Storage failed."));
+
+                };
+
+            };
+
+        });
+
+    }
+
+
+    // Browse Files Button
+
+    document.getElementById("browseBtn").addEventListener("click", () => {
+
+        fileInput.click();
+
+    });
+
+
+    // File Selection
+
+    fileInput.addEventListener("change", event => {
+
+        if (event.target.files.length) {
+
+            handleFile(event.target.files[0]);
+
+        }
+
+    });
+
+
+    // Drag and Drop
+
+    ["dragover", "dragenter"].forEach(type => {
+
+        uploadBox.addEventListener(type, event => {
+
+            event.preventDefault();
+
+            uploadBox.classList.add("dragover");
+
+        });
+
+    });
+
+
+    ["dragleave", "drop"].forEach(type => {
+
+        uploadBox.addEventListener(type, event => {
+
+            event.preventDefault();
+
+            uploadBox.classList.remove("dragover");
+
+        });
+
+    });
+
+
+    uploadBox.addEventListener("drop", event => {
+
+        const file = event.dataTransfer.files[0];
+
+        if (file) {
+
+            handleFile(file);
+
+        }
+
+    });
+
+
+    // Display Messages
+
+    function showMessage(text, type = "") {
+
+        message.textContent = text;
+
+        message.className = "message " + type;
+
+    }
+
+
+    // Handle CSV File
+
+    function handleFile(file) {
+
+        if (!file.name.toLowerCase().endsWith(".csv")) {
+
+            showMessage("Please select a CSV file.", "error");
+
+            return;
+
+        }
+
+        if (file.size > 90 * 1024 * 1024) {
+
+            showMessage("File must be smaller than 20 MB.", "error");
+
+            return;
+
+        }
+
+        if (file.size === 0) {
+
+            showMessage("The selected file is empty.", "error");
+
+            return;
+
+        }
+
+        selectedFile = file;
+
+        fileName.textContent =
+            file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+
+        fileInfo.style.display = "flex";
+
+        summary.style.display = "none";
+
+        continueBtn.disabled = true;
+
+        showMessage("");
+
+        const reader = new FileReader();
+
+
+        // Read CSV
+
+        reader.onload = () => {
+
+            try {
+
+                const text = String(reader.result || "").replace(/^\uFEFF/, "");
+
+                const data = parseCSV(text);
+
+                if (data.length < 2 || !data[0].length) {
+
+                    throw new Error(
+                        "Add a header and at least one data row."
+                    );
+
+                }
+
+
+                // Extract Column Names
+
+                const headers = data[0].map((h, i) =>
+
+                    h.trim() || "Column " + (i + 1)
+
+                );
+
+
+                // Extract Dataset Rows
+
+                const rows = data.slice(1)
+
+                    .filter(row => row.some(value => value.trim() !== ""))
+
+                    .map(row => Array.from(
+
+                        { length: headers.length },
+
+                        (_, i) => row[i] ?? ""
+
+                    ));
+
+
+                if (!rows.length) {
+
+                    throw new Error("The CSV contains no data rows.");
+
+                }
+
+
+                // ==================================
+                // MISSING VALUE AND COLUMN DETECTION
+                // ==================================
+
+                const columnInfo = headers.map((name, index) => {
+
+                    const values = rows
+
+                        .map(row => row[index])
+
+                        .filter(value => value.trim() !== "");
+
+                    const missingCount = rows.filter(
+
+                        row => row[index].trim() === ""
+
+                    ).length;
+
+                    const isNumeric = values.length > 0 &&
+
+                        values.every(value =>
+
+                            Number.isFinite(Number(value))
+
+                        );
+
+                    return {
+
+                        name: name,
+
+                        missingCount: missingCount,
+
+                        type: isNumeric ? "numeric" : "categorical"
+
+                    };
+
+                });
+
+
+                // Save Column Information
+
+                sessionStorage.setItem(
+
+                    "beyondAccuracyColumns",
+
+                    JSON.stringify(columnInfo)
+
+                );
+
+
+                // Save Dataset Filename
+
+                sessionStorage.setItem(
+
+                    "beyondAccuracyDatasetName",
+
+                    selectedFile.name
+
+                );
+
+
+                // Render Dataset Preview
+
+                renderTable(headers, rows);
+
+
+                // Calculate Missing Values
+
+                const missingCount = rows.reduce((total, row) =>
+
+                    total + row.filter(value =>
+
+                        value.trim() === ""
+
+                    ).length, 0
+
+                );
+
+
+                // Display Dataset Statistics
+
+                document.getElementById("rows").textContent =
+
+                    rows.length.toLocaleString();
+
+                document.getElementById("columns").textContent =
+
+                    headers.length.toLocaleString();
+
+                document.getElementById("missing").textContent =
+
+                    missingCount.toLocaleString();
+
+
+                summary.style.display = "block";
+
+                continueBtn.disabled = false;
+
+
+                showMessage(
+
+                    "Dataset loaded successfully. Review the preview below.",
+
+                    "success"
+
+                );
+
+            }
+
+            catch (error) {
+
+                resetPage();
+
+                showMessage(
+
+                    "Unable to read CSV: " + error.message,
+
+                    "error"
+
+                );
+
+            }
+
+        };
+
+
+        reader.onerror = () => {
+
+            resetPage();
+
+            showMessage("Could not read the file.", "error");
+
+        };
+
+
+        reader.readAsText(file);
+
+    }
+
+
+    // ==================================
+    // BASIC CSV PARSER
+    // Supports quoted fields and commas
+    // ==================================
+
+    function parseCSV(text) {
+
+        const rows = [];
+
+        let row = [];
+
+        let field = "";
+
+        let inQuotes = false;
+
+
+        for (let i = 0; i < text.length; i++) {
+
+            const char = text[i];
+
+
+            if (char === '"') {
+
+                if (inQuotes && text[i + 1] === '"') {
+
+                    field += '"';
+
+                    i++;
+
+                }
+
+                else {
+
+                    inQuotes = !inQuotes;
+
+                }
+
+            }
+
+            else if (char === "," && !inQuotes) {
+
+                row.push(field);
+
+                field = "";
+
+            }
+
+            else if ((char === "\n" || char === "\r") && !inQuotes) {
+
+                if (char === "\r" && text[i + 1] === "\n") i++;
+
+                row.push(field);
+
+                rows.push(row);
+
+                row = [];
+
+                field = "";
+
+            }
+
+            else {
+
+                field += char;
+
+            }
+
+        }
+
+
+        if (inQuotes) {
+
+            throw new Error("A quoted field was not closed.");
+
+        }
+
+
+        if (field.length || row.length) {
+
+            row.push(field);
+
+            rows.push(row);
+
+        }
+
+
+        return rows;
+
+    }
+
+
+    // ==================================
+    // RENDER DATASET PREVIEW
+    // ==================================
+
+    function renderTable(headers, rows) {
+
+        const table = document.getElementById("previewTable");
+
+        table.replaceChildren();
+
+
+        const thead = document.createElement("thead");
+
+        const headerRow = document.createElement("tr");
+
+
+        headers.forEach(header => {
+
+            const th = document.createElement("th");
+
+            th.textContent = header;
+
+            headerRow.appendChild(th);
+
+        });
+
+
+        thead.appendChild(headerRow);
+
+        table.appendChild(thead);
+
+
+        const tbody = document.createElement("tbody");
+
+
+        rows.slice(0, 10).forEach(row => {
+
+            const tr = document.createElement("tr");
+
+
+            row.forEach(value => {
+
+                const td = document.createElement("td");
+
+                const isMissing = value.trim() === "";
+
+                td.textContent = isMissing ? "Missing" : value;
+
+
+                if (isMissing) {
+
+                    td.className = "missing";
+
+                }
+
+
+                tr.appendChild(td);
+
+            });
+
+
+            tbody.appendChild(tr);
+
+        });
+
+
+        table.appendChild(tbody);
+
+    }
+
+
+    // ==================================
+    // RESET PAGE
+    // ==================================
+
+    function resetPage() {
+
+        selectedFile = null;
+
+        fileInput.value = "";
+
+        fileInfo.style.display = "none";
+
+        summary.style.display = "none";
+
+        continueBtn.disabled = true;
+
+        sessionStorage.removeItem("beyondAccuracyColumns");
+
+        sessionStorage.removeItem("beyondAccuracyDatasetName");
+
+        sessionStorage.removeItem("beyondAccuracyImputationConfig");
+
+    }
+
+
+    // Remove Selected File
+
+    document.getElementById("removeBtn").addEventListener("click", () => {
+
+        resetPage();
+
+        showMessage("");
+
+    });
+
+
+    // Clear Button
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+
+        resetPage();
+
+        showMessage("");
+
+    });
+
+
+    // ==================================
+    // CONTINUE TO CONFIGURATION PAGE
+    // ==================================
+
+    continueBtn.addEventListener("click", async () => {
+
+        if (!selectedFile) return;
+
+        continueBtn.disabled = true;
+
+        showMessage("Saving your dataset. Please wait...");
+
+        try {
+
+            // Save original CSV file in IndexedDB
+
+            await saveFileToIndexedDB(selectedFile);
+
+
+            // Save dataset filename
+
+            sessionStorage.setItem(
+
+                "beyondAccuracyDatasetName",
+
+                selectedFile.name
+
+            );
+
+
+            // Navigate to second page
+
+            window.location.href = "configure.html";
+
+        }
+
+        catch (error) {
+
+            continueBtn.disabled = false;
+
+            showMessage(
+
+                "Unable to save dataset: " + error.message,
+
+                "error"
+
+            );
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

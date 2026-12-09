@@ -1,0 +1,902 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeyondAccuracy - Imputation Results</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            color: white;
+
+            background-image: url("bg-register.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 1100px;
+            max-width: 100%;
+            margin: auto;
+            padding: 35px;
+
+            background: rgba(30, 12, 48, 0.58);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .step {
+            font-size: 12px;
+            padding: 9px 14px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin: 30px 0 15px;
+        }
+
+        /* Loading */
+
+        .loading {
+            text-align: center;
+            padding: 35px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+        }
+
+        .spinner {
+            width: 38px;
+            height: 38px;
+            border: 4px solid rgba(255,255,255,0.25);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Summary Cards */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat-box {
+            padding: 22px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .stat-value {
+            font-size: 27px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        /* Method Cards */
+
+        .method-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .method-card {
+            padding: 17px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+        }
+
+        .method-name {
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .method-column {
+            font-size: 13px;
+            color: rgba(255,255,255,0.75);
+        }
+
+        /* Comparison Table */
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 350px;
+            border-radius: 13px;
+            background: white;
+            color: #29232d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e8e2ed;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f1e8f7;
+            position: sticky;
+            top: 0;
+        }
+
+        /* Metrics */
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            padding: 20px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+        }
+
+        .metric-name {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .note {
+            font-size: 12px;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        /* Buttons */
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            color: white;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .primary {
+            background: white;
+            color: #392443;
+        }
+
+        .message {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        .error {
+            color: #ffd2d2;
+        }
+
+        .success {
+            color: #c6ffdf;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media(max-width: 750px) {
+            .stats, .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .method-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 22px 16px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .stats, .metrics {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions button {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top">
+
+        <div class="brand">BeyondAccuracy</div>
+
+        <div class="step">Step 3 of 3 · Results</div>
+
+    </div>
+
+    <h1>Imputation Results</h1>
+
+    <p class="description">
+        Your dataset has been processed.
+        Review the imputation summary, compare missing values
+        and download your updated dataset.
+    </p>
+
+    <div id="loading" class="loading">
+
+        <div class="spinner"></div>
+
+        <strong>Processing your dataset...</strong>
+
+        <p class="note">
+            Please wait while the selected imputation methods are applied.
+        </p>
+
+    </div>
+
+    <div id="results" class="hidden">
+
+        <!-- Dataset Summary -->
+
+        <h2 class="section-title">Imputation Summary</h2>
+
+        <div class="stats">
+
+            <div class="stat-box">
+                <div class="stat-label">Original Missing Cells</div>
+                <div class="stat-value" id="originalMissing">0</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">Imputed Cells</div>
+                <div class="stat-value" id="imputedCells">0</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">Remaining Missing Cells</div>
+                <div class="stat-value" id="remainingMissing">0</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">Columns Processed</div>
+                <div class="stat-value" id="columnsProcessed">0</div>
+            </div>
+
+        </div>
+
+        <!-- Selected Methods -->
+
+        <h2 class="section-title">Selected Imputation Methods</h2>
+
+        <div class="method-list" id="methodList"></div>
+
+        <!-- Before and After -->
+
+        <h2 class="section-title">Before and After Comparison</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Column Name</th>
+                        <th>Missing Before</th>
+                        <th>Missing After</th>
+                        <th>Imputation Method</th>
+                    </tr>
+                </thead>
+
+                <tbody id="comparisonTable"></tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Dataset Preview -->
+
+        <h2 class="section-title">Processed Dataset Preview</h2>
+
+        <div class="table-wrapper">
+
+            <table id="previewTable"></table>
+
+        </div>
+
+        <!-- Performance Metrics -->
+
+        <h2 class="section-title">Performance Metrics</h2>
+
+        <div class="metrics">
+
+            <div class="metric-card">
+                <div class="metric-name">MAE</div>
+                <div class="metric-value" id="mae">N/A</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-name">RMSE</div>
+                <div class="metric-value" id="rmse">N/A</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-name">R² Score</div>
+                <div class="metric-value" id="r2">N/A</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-name">Prediction Accuracy</div>
+                <div class="metric-value" id="accuracy">N/A</div>
+            </div>
+
+        </div>
+
+        <p class="note">
+            Metrics are displayed only when calculated and returned
+            by the backend. MAE, RMSE and R² should be evaluated
+            using known values that were artificially masked.
+            Prediction accuracy requires a downstream prediction model.
+        </p>
+
+        <!-- Buttons -->
+
+        <div class="actions">
+
+            <button type="button" class="secondary" id="backBtn">
+                ← Back to Configuration
+            </button>
+
+            <button type="button" class="primary" id="downloadBtn" disabled>
+                Download Imputed Dataset ↓
+            </button>
+
+        </div>
+
+    </div>
+
+    <p class="message" id="message" aria-live="polite"></p>
+
+</div>
+
+
+<script>
+
+    const API_URL = "http://127.0.0.1:5000/impute";
+
+    const loading = document.getElementById("loading");
+    const results = document.getElementById("results");
+    const message = document.getElementById("message");
+
+    let csvContent = null;
+
+
+    // IndexedDB: Retrieve the uploaded CSV file
+
+    function getUploadedFile() {
+
+        return new Promise((resolve, reject) => {
+
+            const request = indexedDB.open("BeyondAccuracyDB", 1);
+
+            request.onupgradeneeded = () => {
+
+                const db = request.result;
+
+                if (!db.objectStoreNames.contains("datasets")) {
+
+                    db.createObjectStore("datasets");
+
+                }
+
+            };
+
+            request.onerror = () => reject(request.error);
+
+            request.onsuccess = () => {
+
+                const db = request.result;
+
+                if (!db.objectStoreNames.contains("datasets")) {
+
+                    db.close();
+
+                    reject(new Error("Dataset storage not found."));
+
+                    return;
+                }
+
+                const transaction = db.transaction("datasets", "readonly");
+
+                const store = transaction.objectStore("datasets");
+
+                const getRequest = store.get("uploadedFile");
+
+                getRequest.onsuccess = () => {
+
+                    const file = getRequest.result;
+
+                    db.close();
+
+                    resolve(file);
+
+                };
+
+                getRequest.onerror = () => {
+
+                    db.close();
+
+                    reject(getRequest.error);
+
+                };
+
+            };
+
+        });
+
+    }
+
+
+    // Display a message
+
+    function showMessage(text, type = "") {
+
+        message.textContent = text;
+
+        message.className = "message " + type;
+
+    }
+
+
+    // Format method names
+
+    function formatMethod(method) {
+
+        const methods = {
+
+            mean: "Mean Imputation",
+
+            median: "Median Imputation",
+
+            mode: "Mode Imputation",
+
+            knn: "K-Nearest Neighbors (KNN)",
+
+            random_forest: "Random Forest Imputation"
+
+        };
+
+        return methods[method] || method;
+
+    }
+
+
+    // Display Results
+
+    function displayResults(data) {
+
+        loading.classList.add("hidden");
+
+        results.classList.remove("hidden");
+
+
+        // Summary
+
+        document.getElementById("originalMissing").textContent =
+            data.summary.original_missing ?? "N/A";
+
+        document.getElementById("imputedCells").textContent =
+            data.summary.imputed_cells ?? "N/A";
+
+        document.getElementById("remainingMissing").textContent =
+            data.summary.remaining_missing ?? "N/A";
+
+        document.getElementById("columnsProcessed").textContent =
+            data.summary.columns_processed ?? "N/A";
+
+
+        // Selected Methods
+
+        const methodList = document.getElementById("methodList");
+
+        methodList.replaceChildren();
+
+        (data.methods || []).forEach(item => {
+
+            const card = document.createElement("div");
+
+            card.className = "method-card";
+
+            const name = document.createElement("div");
+
+            name.className = "method-name";
+
+            name.textContent = item.column;
+
+            const method = document.createElement("div");
+
+            method.className = "method-column";
+
+            method.textContent = formatMethod(item.method);
+
+            card.append(name, method);
+
+            methodList.appendChild(card);
+
+        });
+
+
+        // Before and After Comparison
+
+        const comparisonTable =
+            document.getElementById("comparisonTable");
+
+        comparisonTable.replaceChildren();
+
+        (data.comparison || []).forEach(item => {
+
+            const tr = document.createElement("tr");
+
+            [
+                item.column,
+                item.missing_before,
+                item.missing_after,
+                formatMethod(item.method)
+            ].forEach(value => {
+
+                const td = document.createElement("td");
+
+                td.textContent = value ?? "N/A";
+
+                tr.appendChild(td);
+
+            });
+
+            comparisonTable.appendChild(tr);
+
+        });
+
+
+        // Processed Dataset Preview
+
+        const previewTable = document.getElementById("previewTable");
+
+        previewTable.replaceChildren();
+
+        if (data.preview &&
+            Array.isArray(data.preview.columns) &&
+            Array.isArray(data.preview.rows)) {
+
+            const thead = document.createElement("thead");
+
+            const headerRow = document.createElement("tr");
+
+            data.preview.columns.forEach(column => {
+
+                const th = document.createElement("th");
+
+                th.textContent = column;
+
+                headerRow.appendChild(th);
+
+            });
+
+            thead.appendChild(headerRow);
+
+            previewTable.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            data.preview.rows.forEach(row => {
+
+                const tr = document.createElement("tr");
+
+                row.forEach(value => {
+
+                    const td = document.createElement("td");
+
+                    td.textContent =
+                        value === null || value === undefined
+                        ? ""
+                        : value;
+
+                    tr.appendChild(td);
+
+                });
+
+                tbody.appendChild(tr);
+
+            });
+
+            previewTable.appendChild(tbody);
+
+        }
+
+
+        // Performance Metrics
+
+        const metrics = data.metrics || {};
+
+        document.getElementById("mae").textContent =
+            metrics.mae ?? "N/A";
+
+        document.getElementById("rmse").textContent =
+            metrics.rmse ?? "N/A";
+
+        document.getElementById("r2").textContent =
+            metrics.r2 ?? "N/A";
+
+        document.getElementById("accuracy").textContent =
+            metrics.accuracy != null
+                ? metrics.accuracy + "%"
+                : "N/A";
+
+
+        // CSV Download
+
+        csvContent = data.csv_content || null;
+
+        document.getElementById("downloadBtn").disabled =
+            !csvContent;
+
+        showMessage(
+            "Imputation completed successfully.",
+            "success"
+        );
+
+    }
+
+
+    // Process Dataset using Python Backend
+
+    async function processDataset() {
+
+        try {
+
+            const file = await getUploadedFile();
+
+            if (!file) {
+
+                throw new Error(
+                    "Original CSV file not found. Please upload the dataset again."
+                );
+
+            }
+
+
+            const config = JSON.parse(
+
+                sessionStorage.getItem(
+                    "beyondAccuracyImputationConfig"
+                ) || "[]"
+
+            );
+
+            if (!config.length) {
+
+                throw new Error(
+                    "No imputation configuration found."
+                );
+
+            }
+
+
+            const formData = new FormData();
+
+            formData.append("file", file);
+
+            formData.append(
+                "configuration",
+                JSON.stringify(config)
+            );
+
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                body: formData
+
+            });
+
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error || "Backend processing failed."
+                );
+
+            }
+
+            if (!data.summary || !Array.isArray(data.methods)) {
+
+                throw new Error(
+                    "The backend returned an invalid results format."
+                );
+
+            }
+
+            displayResults(data);
+
+        }
+
+        catch (error) {
+
+            loading.classList.add("hidden");
+
+            showMessage(
+                error.message,
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // Download Processed CSV
+
+    document.getElementById("downloadBtn").addEventListener(
+        "click",
+        () => {
+
+            if (!csvContent) return;
+
+            const blob = new Blob(
+                [csvContent],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download = "BeyondAccuracy_Imputed_Dataset.csv";
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+        }
+    );
+
+
+    // Back to Configuration
+
+    document.getElementById("backBtn").addEventListener(
+        "click",
+        () => {
+
+            window.location.href = "configure.html";
+
+        }
+    );
+
+
+    // Start Processing
+
+    processDataset();
+
+</script>
+
+</body>
+</html>

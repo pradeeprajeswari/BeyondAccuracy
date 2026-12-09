@@ -1,0 +1,516 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeyondAccuracy - Configure Imputation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            color: white;
+
+            background-image: url("bg-register.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 1000px;
+            max-width: 100%;
+            padding: 35px;
+
+            background: rgba(30, 12, 48, 0.58);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .step {
+            font-size: 12px;
+            padding: 9px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            line-height: 1.6;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 25px;
+        }
+
+        .dataset-info {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 13px 16px;
+            border-radius: 13px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 25px 0 12px;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.78);
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .column-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .column-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(130px, 0.7fr) minmax(210px, 1fr);
+            gap: 14px;
+            align-items: center;
+            padding: 16px;
+
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+        }
+
+        .column-name {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            min-width: 0;
+        }
+
+        .column-name input {
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            accent-color: #e8d8f5;
+        }
+
+        .name {
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .meta {
+            display: block;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.72);
+            margin-top: 5px;
+        }
+
+        .missing-count {
+            font-size: 13px;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            background: white;
+            color: #30213b;
+            font-size: 13px;
+        }
+
+        .empty {
+            padding: 22px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .method-note {
+            font-size: 12px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.78);
+            margin-top: 17px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .secondary {
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .primary {
+            background: white;
+            color: #392443;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message {
+            min-height: 18px;
+            font-size: 13px;
+            margin-top: 14px;
+            line-height: 1.5;
+        }
+
+        .error {
+            color: #ffd2d2;
+        }
+
+        .success {
+            color: #c6ffdf;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 14px;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 23px 17px;
+            }
+
+            .column-card {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .top {
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <div class="top">
+        <div class="brand">BeyondAccuracy</div>
+        <div class="step">Step 2 of 3 · Imputation</div>
+    </div>
+
+    <h1>Configure Missing Data</h1>
+
+    <p class="description">
+        Select the columns whose missing values you want to handle,
+        then choose an imputation method for each selected column.
+    </p>
+
+    <div class="dataset-info" id="datasetInfo">
+        Loading dataset information...
+    </div>
+
+    <h2 class="section-title">
+        Select Columns and Imputation Methods
+    </h2>
+
+    <p class="hint">
+        Only columns containing missing values are listed.
+        Choose an imputation method separately for each column.
+    </p>
+
+    <div id="columnList" class="column-list"></div>
+
+    
+    <p class="method-note">
+        Numeric columns support Mean, Median, Mode, KNN,
+        and Random Forest imputation.
+        Categorical columns currently support Mode imputation.
+    </p>
+
+    <div class="actions">
+
+        <button type="button" class="secondary" id="backBtn">
+            ← Back to Dataset
+        </button>
+
+        <button type="button" class="primary" id="continueBtn">
+            Continue to Results →
+        </button>
+
+    </div>
+
+    <p class="message" id="message" aria-live="polite"></p>
+
+</main>
+
+<script>
+
+    const datasetInfo = document.getElementById("datasetInfo");
+    const columnList = document.getElementById("columnList");
+    const message = document.getElementById("message");
+
+    let columns = [];
+
+    try {
+        columns = JSON.parse(
+            sessionStorage.getItem("beyondAccuracyColumns") || "[]"
+        );
+    } catch (error) {
+        columns = [];
+    }
+
+    const datasetName =
+        sessionStorage.getItem("beyondAccuracyDatasetName") || "Dataset";
+
+    function showMessage(text, type = "") {
+        message.textContent = text;
+        message.className = "message " + type;
+    }
+
+    datasetInfo.textContent = "Dataset: " + datasetName;
+
+    if (!columns.length) {
+
+        columnList.innerHTML = `
+            <div class="empty">
+                <strong>No dataset information found.</strong>
+                <br>
+                Return to the upload page and upload a CSV file.
+            </div>
+        `;
+
+        document.getElementById("continueBtn").disabled = true;
+
+    } else {
+
+        const missingColumns = columns.filter(
+            column => Number(column.missingCount) > 0
+        );
+
+        if (!missingColumns.length) {
+
+            columnList.innerHTML = `
+                <div class="empty">
+                    No missing values were detected in this dataset.
+                </div>
+            `;
+
+            document.getElementById("continueBtn").disabled = true;
+
+        } else {
+
+            missingColumns.forEach(column => {
+
+                const numeric = column.type === "numeric";
+
+                const card = document.createElement("div");
+                card.className = "column-card";
+
+                // Column checkbox and name
+
+                const label = document.createElement("label");
+                label.className = "column-name";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.className = "column-check";
+                checkbox.checked = true;
+                checkbox.dataset.column = column.name;
+
+                const nameWrap = document.createElement("span");
+
+                const name = document.createElement("span");
+                name.className = "name";
+                name.textContent = column.name;
+
+                const meta = document.createElement("span");
+                meta.className = "meta";
+
+                meta.textContent = numeric
+                    ? "Numeric column"
+                    : "Categorical / text column";
+
+                nameWrap.append(name, meta);
+                label.append(checkbox, nameWrap);
+
+                // Missing value count
+
+                const missing = document.createElement("div");
+                missing.className = "missing-count";
+
+                missing.textContent =
+                    Number(column.missingCount).toLocaleString()
+                    + " missing value(s)";
+
+                // Imputation method dropdown
+
+                const select = document.createElement("select");
+                select.className = "method-select";
+                select.dataset.column = column.name;
+
+                const methods = numeric
+                    ? [
+                        ["mean", "Mean Imputation"],
+                        ["median", "Median Imputation"],
+                        ["mode", "Mode Imputation"],
+                        ["knn", "K-Nearest Neighbors (KNN)"],
+                        ["random_forest", "Random Forest Imputation"]
+                    ]
+                    : [
+                        ["mode", "Mode Imputation"]
+                    ];
+
+                methods.forEach(([value, text]) => {
+
+                    const option = document.createElement("option");
+
+                    option.value = value;
+                    option.textContent = text;
+
+                    select.appendChild(option);
+                });
+
+                // Default method
+
+                select.value = numeric ? "median" : "mode";
+
+                card.append(label, missing, select);
+
+                columnList.appendChild(card);
+
+            });
+
+        }
+    }
+
+    // Back button
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+
+        window.location.href = "upload.html";
+
+    });
+
+    // Continue button
+
+    document.getElementById("continueBtn").addEventListener("click", () => {
+
+        const selected = [];
+
+        document.querySelectorAll(".column-check:checked").forEach(checkbox => {
+
+            const methodSelect = [
+                ...document.querySelectorAll(".method-select")
+            ].find(select =>
+                select.dataset.column === checkbox.dataset.column
+            );
+
+            selected.push({
+
+                column: checkbox.dataset.column,
+
+                method: methodSelect.value
+
+            });
+
+        });
+
+        if (!selected.length) {
+
+            showMessage(
+                "Select at least one column to continue.",
+                "error"
+            );
+
+            return;
+        }
+
+        // Save selected columns and methods
+
+        sessionStorage.setItem(
+            "beyondAccuracyImputationConfig",
+            JSON.stringify(selected)
+        );
+
+        showMessage(
+            "Your imputation selections have been saved.",
+            "success"
+        );
+
+        // Navigate to the third page
+
+        window.location.href = "results.html";
+
+    });
+
+</script>
+
+</body>
+</html>
